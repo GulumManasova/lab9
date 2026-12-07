@@ -1,0 +1,814 @@
+{
+  "name": "Helpdesk_Agent_Manasova",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Заявка в ИТ-поддержку",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "ticket_id"
+            },
+            {
+              "fieldLabel": "sender",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "subject"
+            },
+            {
+              "fieldLabel": "text",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4a450363-7662-4f36-966e-1f98eb799d2d",
+      "name": "On form submission",
+      "webhookId": "92c8cfdb-d6cd-434e-9d66-67fcba2b3847"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea5ad482-01be-4092-91ba-1b1ff8f2c4e6",
+              "name": "created_at",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+              "type": "string"
+            },
+            {
+              "id": "05a58c26-a23e-4115-8e7c-782e76f0f4b7",
+              "name": "ticket_id",
+              "value": "={{ $json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0391705f-e47b-40cf-883f-eb7f4a7a7940",
+              "name": "sender",
+              "value": "={{ $json.sender }}",
+              "type": "string"
+            },
+            {
+              "id": "cf65f6d3-fd48-43be-8af1-2f116de72378",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "9d0ea715-fce7-48de-a0d3-274095d579a0",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        0
+      ],
+      "id": "6e0b4fe9-66b6-4e25-8c7e-399f1782b2a0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        384,
+        224
+      ],
+      "id": "37c3bbd2-25e3-424d-a9de-38ef285c419b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "xgJWS0vRwnFaInf8",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "940324103",
+        "text": "=✅ Заявка {{ $('Edit Fields').item.json.ticket_id }}\nКатегория: {{ $('Разбор JSON').item.json.output.category }}\nПриоритет: {{ $('Разбор JSON').item.json.output.priority }}\nУверенность: {{ $('Разбор JSON').item.json.output.confidence }}\nСвязанная заявка: {{ $('Разбор JSON').item.json.output.related_ticket }}\nКратко: {{ $('Разбор JSON').item.json.output.summary }}",
+        "additionalFields": {
+          "appendAttribution": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        -96
+      ],
+      "id": "183c21c5-c1b3-4c42-af78-b9342ac66838",
+      "name": "Send a text message",
+      "webhookId": "7943fdbf-a67a-4858-9a0c-a8933519b26d",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "VSJyK3USwolUkpQM",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "940324103",
+        "text": "=⚠️ Нужна проверка человеком\nЗаявка: {{ $('Edit Fields').item.json.ticket_id }}\nОт: {{ $('Edit Fields').item.json.sender }}\nТема: {{ $('Edit Fields').item.json.subject }}\nТекст: {{ $('Edit Fields').item.json.text }}\nИИ предложил: {{ $('Разбор JSON').item.json.output.category }} (уверенность {{ $('Разбор JSON').item.json.output.confidence }})\nСвязанная заявка: {{ $('Разбор JSON').item.json.output.related_ticket }}",
+        "additionalFields": {
+          "appendAttribution": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        64
+      ],
+      "id": "7af1f2ab-d0c8-4c2f-b956-60829cd4c006",
+      "name": "Send a text message2",
+      "webhookId": "55cd51af-496e-438c-8a79-e88bd45027de",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "VSJyK3USwolUkpQM",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8",
+          "mode": "list",
+          "cachedResultName": "Helpdesk_Manasova",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 544483252,
+          "mode": "list",
+          "cachedResultName": "tickets_agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8/edit#gid=544483252"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticket_id": "={{ $('Edit Fields').item.json.ticket_id }}",
+            "created_at": "={{ $('Edit Fields').item.json.created_at }}",
+            "sender": "={{ $('Edit Fields').item.json.sender }}",
+            "subject": "={{ $('Edit Fields').item.json.subject }}",
+            "text": "={{ $('Edit Fields').item.json.text }}",
+            "category": "={{ $json.output.category }}",
+            "priority": "={{ $json.output.priority }}",
+            "confidence": "={{ $json.output.confidence }}",
+            "summary": "={{ $json.output.summary }}",
+            "status": "auto",
+            "related_ticket": "={{ $json.output.related_ticket }}"
+          },
+          "matchingColumns": [
+            "ticket_id"
+          ],
+          "schema": [
+            {
+              "id": "ticket_id",
+              "displayName": "ticket_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "related_ticket",
+              "displayName": "related_ticket",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        -96
+      ],
+      "id": "588aa772-2204-4a26-9da8-9c19f346ff38",
+      "name": "Append or update row in sheet",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "d8yTLYPtg8evMxyB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8",
+          "mode": "list",
+          "cachedResultName": "Helpdesk_Manasova",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 544483252,
+          "mode": "list",
+          "cachedResultName": "tickets_agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8/edit#gid=544483252"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticket_id": "={{ $('Edit Fields').item.json.ticket_id }}",
+            "created_at": "={{ $('Edit Fields').item.json.created_at }}",
+            "sender": "={{ $('Edit Fields').item.json.sender }}",
+            "subject": "={{ $('Edit Fields').item.json.subject }}",
+            "text": "={{ $('Edit Fields').item.json.text }}",
+            "category": "={{ $json.output.category }}",
+            "priority": "={{ $json.output.priority }}",
+            "confidence": "={{ $json.output.confidence }}",
+            "summary": "={{ $json.output.summary }}",
+            "status": "needs_review",
+            "related_ticket": "={{ $json.output.related_ticket }}"
+          },
+          "matchingColumns": [
+            "ticket_id"
+          ],
+          "schema": [
+            {
+              "id": "ticket_id",
+              "displayName": "ticket_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "related_ticket",
+              "displayName": "related_ticket",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        64
+      ],
+      "id": "bdaf0b4d-24bd-4f36-bfbe-cc050d3ed837",
+      "name": "Append or update row in sheet1",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "d8yTLYPtg8evMxyB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f5513d75-b976-4b37-b6f8-49cbb02489ad",
+              "leftValue": "={{ ['access','hardware','software','other'].includes($json.output.category) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "206f87a8-303e-454c-aa09-61815b8dc2cf",
+              "leftValue": "={{ $json.output.confidence }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "c28ed7aa-8bb0-45d6-9f74-9b8fd9711537",
+              "leftValue": "={{ $json.output.confidence }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        784,
+        0
+      ],
+      "id": "f5e45290-4503-4b5a-9ffc-2a397e5f85e1",
+      "name": "Проверка ответа"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "08f7226c-f84e-42c3-80d6-662ab5cee41f",
+              "leftValue": "={{ $json.output.confidence }}",
+              "rightValue": 0.8,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        944,
+        0
+      ],
+      "id": "165ef783-c796-4209-bae9-215c1a18f477",
+      "name": "Уверенность"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Недопустимый ответ модели: category={{ $json.output.category }}, confidence={{ $json.output.confidence }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        944,
+        160
+      ],
+      "id": "0f310d4b-be7f-49a7-aa23-c4811a1cbdc7",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Номер заявки: {{ $json.ticket_id }}\nОтправитель: {{ $json.sender }}\nТема: {{ $json.subject }}\nТекст: {{ $json.text }}",
+        "options": {
+          "systemMessage": "Ты классифицируешь заявки сотрудников в ИТ-поддержку.  Категории: - access: доступ к системам, учётные записи, пароли, права - hardware: оборудование — ноутбуки, мониторы, принтеры, периферия - software: установка, ошибки и обновления программ - other: всё остальное, включая непонятные заявки  Приоритеты: - high: работа сотрудника или отдела остановлена, либо есть риск безопасности (например, пароль введён на подозрительном сайте) - medium: работа затруднена, но возможна - low: пожелания и плановые запросы  confidence: число от 0 до 1 — насколько ты уверен в категории. Если в заявке мало деталей или подходят несколько категорий, ставь confidence ниже 0.6.  Если заявка непонятна: category = \"other\", confidence не выше 0.5.  summary: краткое описание заявки на русском, до 10 слов.  Отвечай только JSON, без пояснений. \nУ тебя есть инструмент для чтения таблицы прошлых заявок.\nНайди в ней заявки от того же отправителя (столбец sender) с другим номером ticket_id.\nЕсли среди них есть похожая по смыслу заявка, укажи её номер в related_ticket.\nЕсли похожей нет, укажи related_ticket = \"none\".ful assistant. Ответь ТОЛЬКО одним JSON-объектом, без пояснений и без ```, строго в таком виде:\n{\"category\": \"...\", \"priority\": \"...\", \"confidence\": 0.9, \"summary\": \"...\", \"related_ticket\": \"...\"}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        368,
+        0
+      ],
+      "id": "854138fc-2893-49db-a7d3-c551a5a515cb",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Таблица прошлых заявок ИТ-поддержки. Столбцы: ticket_id, sender, subject, text, category. Используй, чтобы найти прошлые заявки того же отправителя.",
+        "documentId": {
+          "__rl": true,
+          "value": "1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8",
+          "mode": "list",
+          "cachedResultName": "Helpdesk_Manasova",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xpwI0UalxjrHJgbA8Wgg_mNfrvtZhGIVYKLIqkOlqi8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        224
+      ],
+      "id": "24330fb6-f82f-4e6a-b241-a7d938e85e2d",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "d8yTLYPtg8evMxyB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c59f9cd6-f72c-4747-bbcd-580c4101b81d",
+              "name": "output",
+              "value": "={{ JSON.parse($json.output.replace(/```json|```/g, '').trim()) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        0
+      ],
+      "id": "543ec6dc-08f5-4cb8-a808-173494151e63",
+      "name": "Разбор JSON"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверка ответа": {
+      "main": [
+        [
+          {
+            "node": "Уверенность",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Уверенность": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Разбор JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Разбор JSON": {
+      "main": [
+        [
+          {
+            "node": "Проверка ответа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "YtIFDsKd1Q5Q5owl",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d076ecc4-28d9-42de-8307-e15226096ed7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "57f8f7e6581bccf14e6ee640e3d8adb67d4f99a88cec142cb228e92f7a0aa2e5"
+  },
+  "nodeGroups": [],
+  "id": "Fgw0sKtb9MRBConZ",
+  "tags": []
+}
